@@ -1,0 +1,19 @@
+Hand-built induction model. True circuit: L0H0 (previous token) -> L1H0 (induction).
+Decoys: L1H1 attends like L1H0 but writes nothing; L1H2 writes a big unread vector.
+
+previous-token score       flags L0H0             | L0H0=+1.00  L0H1=+0.07  L0H2=+0.07  L1H0=+0.06  L1H1=+0.06  L1H2=+0.07
+induction score            flags L1H0, L1H1       | L0H0=+0.00  L0H1=+0.03  L0H2=+0.03  L1H0=+1.00  L1H1=+1.00  L1H2=+0.03
+output norm                flags L1H0, L1H2       | L0H0=+1.00  L0H1=+0.01  L0H2=+0.01  L1H0=+7.05  L1H1=+0.00  L1H2=+9.44
+direct logit attribution   flags L1H0             | L0H0=+0.00  L0H1=-0.00  L0H2=-0.00  L1H0=+11.81  L1H1=+0.00  L1H2=-0.00
+attribution patching       flags L1H0             | L0H0=+0.00  L0H1=+0.00  L0H2=+0.00  L1H0=+2.00  L1H1=+0.00  L1H2=+0.00
+mean ablation              flags L0H0, L1H0       | L0H0=+4.03  L0H1=+0.00  L0H2=+0.00  L1H0=+4.17  L1H1=+0.00  L1H2=+0.00
+denoising patching         flags L1H0             | L0H0=-0.06  L0H1=+0.00  L0H2=+0.00  L1H0=+1.00  L1H1=+0.00  L1H2=+0.00
+noising patching           flags L0H0, L1H0       | L0H0=+1.06  L0H1=+0.00  L0H2=+0.00  L1H0=+1.00  L1H1=+0.00  L1H2=+0.00
+
+path patching, strongest path: L0H0->L1H0.k (+1.06 of the gap)
+
+A tiny latent-topic model (300 steps) and a top-k sparse autoencoder on its residual:
+SAE fit: {'variance_explained': 0.9150843620300293, 'l0': 6.0, 'dead_fraction': 0.0}
+best latent AUROC, topics 0-3 (its own training data): [0.93, 0.92, 0.76, 0.76]
+
+The measured results come from `make results`; see README.md.
