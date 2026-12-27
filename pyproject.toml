@@ -1,0 +1,66 @@
+[project]
+name = "interp-scratch"
+version = "0.1.0"
+description = "Interpretability tools written from scratch (hooks, attention scores, ablation, activation and path patching, attribution, logit lens, probes, sparse autoencoders, steering), tested on transformers with known circuits."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Alpesh Shinde" }]
+dependencies = [
+    "torch>=2.5",
+    "numpy>=2.0",
+    "typer>=0.12",
+    "matplotlib>=3.9",
+]
+
+[project.scripts]
+interp = "interp_scratch.cli:main"
+
+[dependency-groups]
+dev = ["ruff>=0.8", "mypy>=1.13", "pytest>=8.3", "hypothesis>=6.115"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/interp_scratch"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF", "PT", "T20"]
+ignore = ["N812", "N806"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/interp_scratch/cli.py" = ["T20", "B008"]
+"src/interp_scratch/demo.py" = ["T20"]
+# Markdown table rows read better unwrapped.
+"src/interp_scratch/report.py" = ["E501"]
+"tests/*" = ["PT018", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["matplotlib", "matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]
